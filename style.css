@@ -112,10 +112,7 @@ button {    display: inline-flex;
 button:hover:not(:disabled) {    background-color: var(--primary-dark);}
 button:active:not(:disabled) {    transform: translateY(1px);}
 button:disabled {    color: #ffffff;    background-color: #94a3b8;    cursor: not-allowed;}
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-a:focus-visible {    outline: 3px solid #93c5fd;    outline-offset: 3px;}
+
 input[type="text"],
 input[type="email"],
 select {
@@ -592,8 +589,8 @@ body.dark .filter-button[aria-pressed="true"] { color: #fff; background: #2563eb
     text-underline-offset: 5px;
     text-decoration-thickness: 2px;
 }
-:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
-body.dark :focus-visible { outline-color: #93c5fd; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+body.dark :focus-visible { outline-color: #bfdbfe; }
 body.dark .skip-link { color: var(--text); background: var(--surface); }
 :root { --button-height: 48px; --component-radius: 14px; --component-gap: 12px; --button-ink: #fff; }
 body.dark { --button-ink: #0f172a; }
