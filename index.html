@@ -14,7 +14,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
     <a class="skip-link" href="#main-content">본문 바로가기</a>
@@ -126,6 +126,7 @@
             <h2>장비 점검 시작</h2>
             <p> 점검을 시작하기 전에
                 담당자 정보를 입력하고 안내 사항을 확인하세요.</p>
+            <div class="draft-notice"><p id="draft-status" role="status" aria-live="polite"></p><button id="draft-discard" class="button-secondary" type="button" hidden>처음부터 입력하기</button></div>
             <div class="event-grid">
                 <article class="event-card">
                     <h3>화면 테마</h3>
@@ -180,6 +181,7 @@
                 단계별로 장비 정보를 입력하고
                 점검 결과를 확인해 보세요.
             </p>
+            <div class="draft-notice"><p id="flow-draft-status" role="status" aria-live="polite"></p><button id="flow-draft-discard" class="button-secondary" type="button" hidden>처음부터 입력하기</button></div>
             <div class="progress" aria-label="장비 점검 진행 단계">
                 <span class="progress_item is-active">
                     1. 장비 정보
@@ -407,6 +409,6 @@
         <p> 본 서비스는 네트워크 장비 진단 서비스 입니다.</p>
         <a href="#top">맨 위로 이동</a>
     </footer>
-    <script src="script.js?v=12"></script>
+    <script src="script.js?v=13"></script>
 </body>
 </html>

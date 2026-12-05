@@ -147,14 +147,21 @@ const inspectionFlow = $("#inspection-flow");
 const flowSteps = $$("#inspection-flow .step");
 const progressItems = $$("#inspection-flow .progress_item");
 const inspectionDialog = $("#inspection-dialog");
+let currentStep = 0;
 function showStep(index) {
+  currentStep = index;
+  nicknameInput.disabled = agreeCheck.disabled = !inspectionFlow.hidden;
   flowSteps.forEach((step, i) => step.hidden = i !== index);
   progressItems.forEach((item, i) => {
     item.classList.toggle("is-active", i === index);
     if (i === index) item.setAttribute("aria-current", "step");
     else item.removeAttribute("aria-current");
   });
-  if (!inspectionFlow.hidden) inspectionFlow.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!inspectionFlow.hidden) {
+    const heading = flowSteps[index].querySelector("h3");
+    heading.tabIndex = -1; heading.focus({ preventScroll: true });
+    inspectionFlow.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 function revokeAgreement() {
   agreeCheck.checked = false;
@@ -171,6 +178,7 @@ startButton.addEventListener("click", () => {
     nicknameInput.focus();
     return;
   }
+  if (!inspectionFlow.hidden && !savedInspectionId) { showStep(currentStep); return; }
   openModal(inspectionDialog);
 });
 $("#inspection-cancel").addEventListener("click", () => {
@@ -181,7 +189,7 @@ inspectionDialog.addEventListener("cancel", event => { event.preventDefault(); c
 $("#inspection-confirm").addEventListener("click", () => {
   if (!agreeCheck.checked) return;
   formData.inspector = nicknameInput.value.trim();
-  if (!formData.inspector) {
+  if (formData.inspector.length < 2) {
     closeModal(inspectionDialog);
     nicknameInput.focus();
     return;
@@ -408,7 +416,7 @@ function resetInspection() {
   showStep(0);
   equipmentName.focus();
 }
-$("#restart-button").addEventListener("click", resetInspection);
+$("#restart-button").addEventListener("click", discardDraft);
 const inspectionList = $("#inspection-list");
 const emptyState = $("#empty-state");
 const archiveCount = $("#archive-count");
@@ -487,6 +495,7 @@ function saveInspection() {
     return;
   }
   savedInspectionId = record.id;
+  clearDraft();
   saveInspectionButton.disabled = true;
   saveInspectionButton.textContent = "저장 완료";
   saveStatus.textContent = `‘${record.name}’ 점검 결과를 저장했습니다.`;
@@ -611,3 +620,74 @@ inspectionFlow.hidden = true;
 renderRecords();
 updateCurrentNav();
 syncMenu();
+
+const draftKey = "netcheck-inspection-draft-v1";
+const draftMessages = $$("#draft-status, #flow-draft-status");
+const draftButtons = $$("#draft-discard, #flow-draft-discard");
+let draftSuppressed = false;
+function draftNotice(message, available) {
+  draftMessages.forEach(item => { if (item.textContent !== message) item.textContent = message; });
+  draftButtons.forEach(button => button.hidden = !available);
+}
+function clearDraft() {
+  try { sessionStorage.removeItem(draftKey); draftNotice("", false); return true; }
+  catch { draftNotice("임시 데이터 삭제에 실패했습니다. 브라우저 저장 설정을 확인해 주세요.", true); return false; }
+}
+function saveDraft() {
+  if (draftSuppressed || savedInspectionId) return;
+  const active = !inspectionFlow.hidden;
+  const draft = { inspector: nicknameInput.value, agree: agreeCheck.checked, active, step: currentStep, name: equipmentName.value, location: equipmentLocation.value, type: equipmentType.value, duration: durationRange.value, additional: additionalOption.checked, additionalCount: selectedStatus("additional-count") || "2", power: selectedStatus("power-status"), link: selectedStatus("link-status"), alarm: selectedStatus("alarm-status"), analyzed: !diagnosisResult.hidden && Boolean(formData.status) };
+  if (!active && !draft.inspector && !draft.agree) { clearDraft(); return; }
+  try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); draftNotice("작성 내용을 임시 보관했습니다. 같은 탭에서 새로고침해도 이어서 작성할 수 있습니다.", true); }
+  catch { draftNotice("임시 보관에 실패했습니다. 새로고침하면 작성 내용이 사라질 수 있습니다.", true); }
+}
+function discardDraft() {
+  draftSuppressed = true;
+  const cleared = clearDraft();
+  nicknameInput.value = ""; agreeCheck.checked = false;
+  inspectionFlow.hidden = true;
+  resetInspection(); updateNickname(); updateAgreement();
+  draftSuppressed = false;
+  if (cleared) draftNotice("처음부터 다시 입력할 수 있습니다.", false);
+  nicknameInput.focus();
+  $("#inspection-setup").scrollIntoView({ block: "start" });
+}
+function restoreDraft() {
+  let draft;
+  try { draft = JSON.parse(sessionStorage.getItem(draftKey)); }
+  catch { draftNotice("임시 작성 내용을 불러올 수 없습니다.", true); return; }
+  if (!draft || typeof draft.inspector !== "string") return;
+  draftSuppressed = true;
+  const text = (value, max) => typeof value === "string" ? value.slice(0, max) : "";
+  nicknameInput.value = text(draft.inspector, 10); agreeCheck.checked = draft.agree === true;
+  updateNickname(); updateAgreement();
+  equipmentName.value = text(draft.name, 40); equipmentLocation.value = text(draft.location, 60);
+  equipmentType.value = ["L2 스위치", "L3 스위치"].includes(draft.type) ? draft.type : "";
+  durationRange.value = ["0", "1", "2"].includes(draft.duration) ? draft.duration : "1";
+  durationValue.textContent = `${durationValues[Number(durationRange.value)]}분`;
+  additionalOption.checked = draft.additional === true;
+  additionalOptions.hidden = !additionalOption.checked; additionalOption.setAttribute("aria-expanded", String(additionalOption.checked));
+  $$('input[name="additional-count"]').forEach(input => { input.checked = input.value === (["1", "2", "3"].includes(draft.additionalCount) ? draft.additionalCount : "2"); input.disabled = !additionalOption.checked; });
+  diagnosisInputs.forEach(input => input.checked = input.value === ({ "power-status": draft.power, "link-status": draft.link, "alarm-status": draft.alarm }[input.name]));
+  const active = draft.active === true && agreeCheck.checked && nicknameInput.value.trim().length >= 2;
+  inspectionFlow.hidden = !active;
+  let step = Number.isInteger(draft.step) && draft.step >= 0 && draft.step <= 4 ? draft.step : 0;
+  if (active) {
+    formData.inspector = nicknameInput.value.trim();
+    if (!equipmentName.value.trim() || !equipmentLocation.value.trim() || !equipmentType.value) step = 0;
+    else { validateEquipment(); saveInspectionOptions(); updateSummary(); }
+    if (step >= 3 && (draft.analyzed || step === 4)) {
+      if (validateDiagnosis()) { analyzeEquipment(); displayDiagnosis(); if (step === 4) displayComplete(); }
+      else { step = 3; diagnosisError.textContent = ""; }
+    }
+    showStep(step);
+  }
+  draftSuppressed = false;
+  draftNotice(active ? `작성 내용을 복구했습니다. ${step + 1}단계부터 이어서 작성하세요.` : "점검 시작 정보를 복구했습니다. 이어서 작성하세요.", true);
+}
+draftButtons.forEach(button => button.addEventListener("click", discardDraft));
+const draftFields = [nicknameInput, agreeCheck, equipmentName, equipmentLocation, equipmentType, durationRange, additionalOption, ...$$('input[name="additional-count"]'), ...diagnosisInputs];
+draftFields.forEach(input => { input.addEventListener("input", saveDraft); input.addEventListener("change", saveDraft); });
+["inspection-confirm", "inspection-cancel", "equipment-next", "option-prev", "option-next", "summary-prev", "summary-next", "diagnosis-prev", "diagnosis-button", "diagnosis-reset", "diagnosis-finish"].forEach(id => $("#" + id).addEventListener("click", saveDraft));
+inspectionDialog.addEventListener("cancel", saveDraft);
+restoreDraft();

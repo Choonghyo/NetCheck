@@ -648,3 +648,8 @@ body.dark #agreeMessage.has-error { color: var(--danger); }
     background: var(--primary-light);
     border-color: var(--primary);
 }
+.draft-notice { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:18px 0; padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--surface-soft); }
+.draft-notice p { flex:1 1 220px; margin:0; color:var(--text); font-size:14px; }
+.draft-notice:has(p:empty):has(button[hidden]) { display:none; }
+.draft-notice button { min-height:48px; }
+@media (max-width:600px) { .draft-notice button { width:100%; } }
