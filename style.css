@@ -653,3 +653,8 @@ body.dark #agreeMessage.has-error { color: var(--danger); }
 .draft-notice:has(p:empty):has(button[hidden]) { display:none; }
 .draft-notice button { min-height:48px; }
 @media (max-width:600px) { .draft-notice button { width:100%; } }
+
+.step-actions > a.button { flex: 1 1 160px; min-width: 0; }
+.step-actions > button, .step-actions > a.button { overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 768px) { .step-actions > a.button { flex: none; width: 100%; } }
+@media (max-width: 400px) { .complete-step, .complete-message { padding: 12px; } .record-actions > button { width: 100%; margin-right: 0; } .draft-notice p { min-width: 0; flex-basis: 100%; } .event-card, .archive-section { padding: 16px; } .sidebar-cta { width: 100%; } }

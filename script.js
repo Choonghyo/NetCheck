@@ -151,6 +151,7 @@ let currentStep = 0;
 function showStep(index) {
   currentStep = index;
   nicknameInput.disabled = agreeCheck.disabled = !inspectionFlow.hidden;
+  durationRange.setAttribute("aria-valuetext", `${durationValues[Number(durationRange.value)]}분`);
   flowSteps.forEach((step, i) => step.hidden = i !== index);
   progressItems.forEach((item, i) => {
     item.classList.toggle("is-active", i === index);
@@ -242,6 +243,7 @@ const additionalOption = $("#additional-option");
 const additionalOptions = $("#additional-options");
 durationRange.addEventListener("input", () => {
   durationValue.textContent = `${durationValues[Number(durationRange.value)]}분`;
+  durationRange.setAttribute("aria-valuetext", durationValue.textContent);
 });
 additionalOption.addEventListener("change", () => {
   additionalOptions.hidden = !additionalOption.checked;
@@ -274,6 +276,7 @@ $("#summary-prev").addEventListener("click", () => showStep(1));
 $("#summary-next").addEventListener("click", () => {
   if (!validateEquipment()) {
     showStep(0);
+    [equipmentName, equipmentLocation, equipmentType].find(input => input.getAttribute("aria-invalid") === "true")?.focus();
     return;
   }
   saveInspectionOptions();
@@ -410,11 +413,13 @@ function resetInspection() {
   $("#complete-message").replaceChildren();
   savedInspectionId = null;
   saveInspectionButton.disabled = false;
+  $("#view-saved-records").hidden = true;
+  $("#complete-heading").textContent = "장비 점검이 완료되었습니다.";
   saveInspectionButton.textContent = "점검 결과 저장하기";
   saveStatus.textContent = "";
   saveStatus.classList.remove("is-success", "has-error");
   showStep(0);
-  equipmentName.focus();
+  if (!inspectionFlow.hidden) equipmentName.focus();
 }
 $("#restart-button").addEventListener("click", discardDraft);
 const inspectionList = $("#inspection-list");
@@ -492,9 +497,15 @@ function saveInspection() {
     records.shift();
     saveStatus.textContent = "저장에 실패했습니다. 브라우저 저장 공간을 확인해 주세요.";
     saveStatus.classList.add("has-error");
+    saveDraft();
+    saveInspectionButton.focus();
     return;
   }
   savedInspectionId = record.id;
+  currentFilter = "all";
+  filterButtons.forEach(button => { const active = button.dataset.filter === "all"; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
+  $("#view-saved-records").hidden = false;
+  $("#complete-heading").textContent = "점검 결과를 저장했습니다.";
   clearDraft();
   saveInspectionButton.disabled = true;
   saveInspectionButton.textContent = "저장 완료";
@@ -503,8 +514,10 @@ function saveInspection() {
   saveStatus.classList.add("is-success");
   archiveStatus.textContent = `‘${record.name}’ 점검 기록이 추가되었습니다.`;
   renderRecords();
+  $("#view-saved-records").focus();
 }
 saveInspectionButton.addEventListener("click", saveInspection);
+$("#view-saved-records").addEventListener("click", () => { $("#archive-title").focus({ preventScroll: true }); });
 function openRecord(record) {
   const values = {
     "#record-name": record.name,
@@ -649,8 +662,8 @@ function discardDraft() {
   resetInspection(); updateNickname(); updateAgreement();
   draftSuppressed = false;
   if (cleared) draftNotice("처음부터 다시 입력할 수 있습니다.", false);
-  nicknameInput.focus();
   $("#inspection-setup").scrollIntoView({ block: "start" });
+  nicknameInput.focus();
 }
 function restoreDraft() {
   let draft;

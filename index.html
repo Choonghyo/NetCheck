@@ -14,7 +14,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
     <a class="skip-link" href="#main-content">본문 바로가기</a>
@@ -328,7 +328,7 @@
                 </div>
             </section>
             <section class="step complete-step" data-step="5" hidden>
-                <h3>장비 점검이 완료되었습니다.</h3>
+                <h3 id="complete-heading">장비 점검이 완료되었습니다.</h3>
                 <p>점검 결과를 확인하고
                     필요한 후속 조치를 진행해 주세요.</p>
                 <div class="summary-list">
@@ -342,12 +342,12 @@
                 <div class="step-actions">
                     <button id="save-inspection" type="button">점검 결과 저장하기</button>
                     <button id="restart-button" type="button">새로운 장비 점검 시작하기</button>
-                    <a href="#archive" class="button">저장한 점검 기록 보기</a>
+                    <a id="view-saved-records" href="#archive" class="button" hidden>저장한 점검 기록 보기</a>
                 </div>
             </section>
         </section>
         <section id="archive" class="archive-section" aria-labelledby="archive-title">
-            <h2 id="archive-title">내 장비 점검 기록</h2>
+            <h2 id="archive-title" tabindex="-1">내 장비 점검 기록</h2>
             <p>저장한 점검 결과를 다시 확인하거나 취소·복원할 수 있습니다.
                기록은 현재 브라우저의 로컬 스토리지(Local Storage)에 보관됩니다.</p>
             <div class="inspection-filters" role="group" aria-label="점검 기록 표시 조건">
@@ -405,10 +405,10 @@
         <p>Net:Check
             | Network Equipment Smart Inspection</p>
         <small> © 2026 Net:Check.
-            UI/UX Programming Midterm Project.</small>
+            UI/UX Programming Project.</small>
         <p> 본 서비스는 네트워크 장비 진단 서비스 입니다.</p>
         <a href="#top">맨 위로 이동</a>
     </footer>
-    <script src="script.js?v=13"></script>
+    <script src="script.js?v=14"></script>
 </body>
 </html>
