@@ -655,3 +655,14 @@ body.dark #agreeMessage.has-error { color: var(--danger); }
 .step-actions > button, .step-actions > a.button { overflow-wrap: anywhere; white-space: normal; }
 @media (max-width: 768px) { .step-actions > a.button { flex: none; width: 100%; } }
 @media (max-width: 400px) { .complete-step, .complete-message { padding: 12px; } .record-actions > button { width: 100%; margin-right: 0; } .draft-notice p { min-width: 0; flex-basis: 100%; } .event-card, .archive-section { padding: 16px; } .sidebar-cta { width: 100%; } }
+
+.inspection-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.inspection-filters .filter-button { flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 94px; padding: 12px 16px; text-align: left; border-width: 2px; }
+.filter-label { font-size: 14px; }
+.filter-count { font-size: 26px; line-height: 1.3; color: var(--primary); }
+.filter-button[data-filter="normal"] .filter-count { color: var(--success); }
+.filter-button[data-filter="warning"] .filter-count { color: var(--warning); }
+.filter-button[data-filter="critical"] .filter-count { color: var(--danger); }
+.inspection-filters .filter-button[aria-pressed="true"] .filter-count { color: inherit; }
+.archive-summary-help { margin: 0 0 12px; font-size: 13px; }
+@media (max-width: 768px) { .inspection-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .inspection-filters .filter-button { padding: 10px 12px; } }

@@ -434,6 +434,12 @@ function visibleRecords() {
 }
 function renderRecords() {
   const visible = visibleRecords();
+  const statuses = { normal: "정상", warning: "주의", critical: "점검 필요" };
+  filterButtons.forEach(button => {
+    const filter = button.dataset.filter;
+    const count = filter === "all" ? records.length : records.filter(record => record.status === statuses[filter]).length;
+    button.querySelector(".filter-count").textContent = `${count}건`;
+  });
   inspectionList.replaceChildren();
   inspectionList.hidden = visible.length === 0;
   emptyState.hidden = visible.length !== 0;
@@ -570,7 +576,7 @@ filterButtons.forEach(button => button.addEventListener("click", () => {
   });
   renderRecords();
   const count = visibleRecords().length;
-  const filterName = button.textContent.trim();
+  const filterName = button.querySelector(".filter-label").textContent.trim();
   archiveStatus.textContent = count > 0
     ? `${filterName} 점검 기록 ${count}건이 표시됩니다.`
     : `${filterName} 점검 기록이 없습니다. 다른 조건을 선택해 보세요.`;

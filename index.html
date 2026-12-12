@@ -14,7 +14,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
     <a class="skip-link" href="#main-content">본문 바로가기</a>
@@ -350,16 +350,17 @@
             <h2 id="archive-title" tabindex="-1">내 장비 점검 기록</h2>
             <p>저장한 점검 결과를 다시 확인하거나 취소·복원할 수 있습니다.
                기록은 현재 브라우저의 로컬 스토리지(Local Storage)에 보관됩니다.</p>
-            <div class="inspection-filters" role="group" aria-label="점검 기록 표시 조건">
+            <div class="inspection-filters" role="group" aria-label="점검 현황 및 기록 표시 조건">
                 <button class="filter-button is-active" type="button"
-                        data-filter="all" aria-pressed="true">전체</button>
+                        data-filter="all" aria-pressed="true"><span class="filter-label">전체</span><strong class="filter-count">0건</strong></button>
                 <button class="filter-button" type="button"
-                        data-filter="normal" aria-pressed="false">정상</button>
+                        data-filter="normal" aria-pressed="false"><span class="filter-label">정상</span><strong class="filter-count">0건</strong></button>
                 <button class="filter-button" type="button"
-                        data-filter="warning" aria-pressed="false">주의</button>
+                        data-filter="warning" aria-pressed="false"><span class="filter-label">주의</span><strong class="filter-count">0건</strong></button>
                 <button class="filter-button" type="button"
-                        data-filter="critical" aria-pressed="false">점검 필요</button>
+                        data-filter="critical" aria-pressed="false"><span class="filter-label">점검 필요</span><strong class="filter-count">0건</strong></button>
             </div>
+            <p class="archive-summary-help">상태별 점검 기록 건수를 선택하면 해당 기록을 확인할 수 있습니다. 취소된 기록도 포함됩니다.</p>
             <p id="archive-count" class="archive-count">현재 표시 중인 점검 기록 0건</p>
             <p id="archive-status" class="archive-status" role="status" aria-live="polite"></p>
             <div id="empty-state" class="empty-state">
@@ -409,6 +410,6 @@
         <p> 본 서비스는 네트워크 장비 진단 서비스 입니다.</p>
         <a href="#top">맨 위로 이동</a>
     </footer>
-    <script src="script.js?v=14"></script>
+    <script src="script.js?v=15"></script>
 </body>
 </html>
